@@ -1,33 +1,80 @@
-.years .years__link {
-  color: inherit;
-  text-decoration: none !important;
-}
-.years > * {
-  display: block;
-  width: 50%;
-  height: 3em;
-  line-height: 3em;
-  padding: 16px;
-  border: 1px solid #e0e0e0;
-}
-.years__last {
-  text-align: left;
-  border-top-left-radius: 4px;
-  border-bottom-left-radius: 4px;
-  border-right: none;
-}
-.years__next {
-  text-align: right;
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
-}
-.years__disabled {
-  color: rgba(0, 45, 77, .5);
-}
+/* ============================================================
+   Year Navigation — lightweight capsule / chip style
+   Replaces the form-like bordered-box style (point #8)
+   ============================================================ */
+
 .years {
   user-select: none;
   display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   max-width: 720px;
-  margin: 0 auto 40px;
+  margin: 0 auto 32px;
+  gap: 16px;
+}
+
+/* Reset old block+width+border overrides */
+.years > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  line-height: 1.4;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.25s ease,
+              color 0.25s ease,
+              box-shadow 0.25s ease,
+              transform 0.25s ease;
+}
+
+/* ---- Previous year link: outlined capsule ---- */
+.years__last {
+  text-align: center;
+  color: var(--red-main, #b71c1c);
+  background: transparent;
+  border: 1.5px solid var(--red-main, #b71c1c);
+  text-decoration: none !important;
+  border-radius: 24px;
+}
+
+.years__last::before {
+  content: "← ";
+  font-weight: 700;
+}
+
+.years__last:hover {
+  background: rgba(183, 28, 28, 0.06);
+  box-shadow: 0 2px 8px rgba(183, 28, 28, 0.1);
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+
+.years__last:active {
+  transform: scale(0.96);
+}
+
+/* ---- Next year: softer ghost button ---- */
+.years__next {
+  text-align: center;
+  color: rgba(107, 90, 66, 0.55);
+  background: #f0ebe0;
+  border-radius: 24px;
+}
+
+.years__next::after {
+  content: " →";
+  font-weight: 700;
+}
+
+/* Disabled state (来年再会！) */
+.years__disabled {
+  color: rgba(107, 90, 66, 0.4);
+  background: #f2efe7;
+  cursor: default;
 }

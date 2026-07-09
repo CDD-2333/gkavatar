@@ -1,17 +1,692 @@
+/* ============================================================
+   RDFZ 高考加油头像生成 - 2026
+   Optimized Visual Styles
+   ============================================================ */
+
+/* ============================================================
+   1. Overall Visual Tone — Chinese Red + Gold, warm paper bg
+   ============================================================ */
 html, body { margin: 0; }
+
 body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100vh;
-  --mdc-theme-primary: #c62828;
-  color: #44444f;
+  min-height: 100vh;
+
+  /* MDC primary: deep Chinese red */
+  --mdc-theme-primary: #b71c1c;
+
+  /* Extended palette */
+  --red-deep:    #8b0000;
+  --red-main:    #b71c1c;
+  --red-bright:  #d32f2f;
+  --gold:        #b8942e;
+  --gold-light:  #d4b85c;
+  --gold-pale:   #f5ecd0;
+  --warm-bg:     #fdfaf3;
+  --warm-bg-alt: #f9f3e4;
+  --text-main:   #3d2e1e;
+  --text-soft:   #6b5a42;
+  --text-muted:  #9b8a6e;
+  --divider:     #e8dcc8;
+
+  color: var(--text-main);
+  background-color: var(--warm-bg);
+  /* Warm radial glow — subtle, avoids clinical white */
+  background-image:
+    radial-gradient(ellipse 80% 60% at 30% 20%, rgba(212, 184, 92, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 80% at 70% 80%, rgba(183, 28, 28, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(212, 184, 92, 0.03) 0%, transparent 70%);
 }
+
+/* ---- 2. Top App Bar — gradient, glassmorphism, stronger title ---- */
+.mdc-top-app-bar {
+  /* Override solid MDC primary with a rich gradient */
+  background: linear-gradient(135deg, var(--red-deep) 0%, var(--red-main) 40%, #c62828 100%) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Glassmorphism when scrolled (MDC adds mdc-top-app-bar--fixed-scrolled via JS) */
+.mdc-top-app-bar.mdc-top-app-bar--fixed-scrolled {
+  background: linear-gradient(135deg,
+    rgba(139, 0, 0, 0.94) 0%,
+    rgba(183, 28, 28, 0.94) 40%,
+    rgba(198, 40, 40, 0.94) 100%) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
 .mdc-top-app-bar__section.mdc-top-app-bar__section--align-start {
   max-width: 720px;
 }
+
 .mdc-top-app-bar__row {
   justify-content: center;
+}
+
+/* Stronger title with icon via ::before */
+.mdc-top-app-bar__title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mdc-top-app-bar__title::before {
+  content: "✦";
+  display: inline-block;
+  font-size: 1.1rem;
+  color: var(--gold-light);
+  text-shadow: 0 0 6px rgba(212, 184, 92, 0.4);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   3. Step Flow — indicator + fade-in transitions
+   ============================================================ */
+
+/* ---- Step indicator (progress stepper) ---- */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 20px 16px 12px;
+  max-width: 500px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.step-indicator__dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.step-indicator__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e8dcc8;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.step-indicator__label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.35s ease, font-weight 0.35s ease;
+}
+
+.step-indicator__line {
+  flex: 1;
+  height: 2px;
+  min-width: 20px;
+  max-width: 60px;
+  background: #e8dcc8;
+  margin: 0 4px 22px; /* offset to align with circle center */
+  border-radius: 1px;
+  transition: background 0.35s ease;
+}
+
+/* Active step via :has() — modern CSS, universal support as of 2026 */
+main:has(#step-select:not([style*="none"])) .step-indicator__dot[data-step="1"] .step-indicator__num,
+main:has(#step-crop:not([style*="none"]))    .step-indicator__dot[data-step="2"] .step-indicator__num,
+main:has(#step-edit:not([style*="none"]))    .step-indicator__dot[data-step="3"] .step-indicator__num,
+main:has(#step-save:not([style*="none"]))    .step-indicator__dot[data-step="4"] .step-indicator__num {
+  background: linear-gradient(135deg, var(--red-main), var(--red-bright));
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(183, 28, 28, 0.35);
+  transform: scale(1.12);
+}
+
+main:has(#step-select:not([style*="none"])) .step-indicator__dot[data-step="1"] .step-indicator__label,
+main:has(#step-crop:not([style*="none"]))    .step-indicator__dot[data-step="2"] .step-indicator__label,
+main:has(#step-edit:not([style*="none"]))    .step-indicator__dot[data-step="3"] .step-indicator__label,
+main:has(#step-save:not([style*="none"]))    .step-indicator__dot[data-step="4"] .step-indicator__label {
+  color: var(--red-main);
+  font-weight: 700;
+}
+
+/* Completed line before active dot */
+main:has(#step-crop:not([style*="none"])) .step-indicator__line:nth-child(2),
+main:has(#step-edit:not([style*="none"])) .step-indicator__line:nth-child(2),
+main:has(#step-edit:not([style*="none"])) .step-indicator__line:nth-child(4),
+main:has(#step-save:not([style*="none"])) .step-indicator__line:nth-child(2),
+main:has(#step-save:not([style*="none"])) .step-indicator__line:nth-child(4),
+main:has(#step-save:not([style*="none"])) .step-indicator__line:nth-child(6) {
+  background: linear-gradient(90deg, var(--red-main), var(--gold-light));
+}
+
+/* ---- Step enter animation ---- */
+/* Each step gets an enter animation when display changes from none → block.
+   The JS show() clears inline display:none, letting our CSS display:block
+   (or flex) take over, which triggers the animation. */
+
+#step-select,
+#step-crop,
+#step-edit,
+#step-save {
+  /* Hidden by default; inline style overrides for the visible one */
+  display: none;
+}
+
+/* When inline display:none is cleared, this rule applies */
+#step-select:not([style*="none"]),
+#step-crop:not([style*="none"]),
+#step-edit:not([style*="none"]),
+#step-save:not([style*="none"]) {
+  display: block;
+  animation: stepEnter 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+@keyframes stepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   4. Upload Button + Banner — large, rounded, hover effects
+   ============================================================ */
+
+#banner {
+  margin: 0;
+  background-image: url('https://keeer-pub.oss-cn-beijing.aliyuncs.com/rdfzgkavt/2020/banner.jpg');
+  background-position: center;
+  background-size: cover;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+/* Gradient overlay for contrast */
+#banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.05) 30%,
+    rgba(0, 0, 0, 0.15) 100%
+  );
+  z-index: 0;
+}
+
+/* Pulsing focus ring to draw attention */
+#banner::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%) scale(0.9);
+  animation: bannerPulse 3s ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes bannerPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+  50%      { transform: translate(-50%, -50%) scale(1.15); opacity: 0.55; }
+}
+
+#upload-avatar {
+  margin: 0;
+  position: relative;
+  z-index: 1;
+
+  /* Size upgrade */
+  min-width: 200px;
+  height: 52px;
+  padding: 0 36px;
+  border-radius: 28px;
+
+  /* Custom override for MDC raised button */
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  background: linear-gradient(135deg, var(--red-bright), var(--red-main)) !important;
+
+  /* Enhanced shadow */
+  box-shadow: 0 4px 16px rgba(139, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.1) !important;
+
+  /* Smooth transitions */
+  transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1),
+              box-shadow 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform, box-shadow;
+}
+
+#upload-avatar:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 28px rgba(139, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+}
+
+#upload-avatar:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 8px rgba(139, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* ============================================================
+   5. Style Selection Cards — glow, checkmark badge, scale hover
+   ============================================================ */
+
+#styles-container {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 16px auto;
+  flex-wrap: wrap;
+  max-width: 520px;
+}
+
+.style__container {
+  width: 44%;
+  min-width: 160px;
+  margin: 0;
+  position: relative;
+  background: #fffaf5;
+  border-radius: 16px;
+  border-width: 2px;
+  border-color: #e8dcc8;
+  box-shadow: var(--card-shadow, 0 2px 8px rgba(139, 0, 0, 0.06));
+  transition: border-color 0.3s ease,
+              border-width 0.3s ease,
+              box-shadow 0.3s ease,
+              transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+              filter 0.3s ease;
+  will-change: border-color, border-width, transform, box-shadow;
+  cursor: pointer;
+  overflow: visible; /* so checkmark badge isn't clipped */
+
+  /* Unselected: slightly muted */
+  filter: saturate(0.85);
+}
+
+/* Hover feedback */
+.style__container:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(139, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  filter: saturate(1);
+  border-color: var(--gold-light);
+}
+
+/* Active/press */
+.style__container:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 8px rgba(139, 0, 0, 0.08);
+}
+
+/* ---- Selected card: glow + gold ring + checkmark badge ---- */
+.style__container.style__current {
+  border-color: var(--gold);
+  border-width: 3px;
+  box-shadow: 0 0 0 4px rgba(184, 148, 46, 0.18),
+              0 4px 20px rgba(139, 0, 0, 0.14),
+              0 1px 4px rgba(0, 0, 0, 0.06);
+  filter: saturate(1.1);
+  transform: translateY(-1px);
+}
+
+/* Checkmark badge via ::after */
+.style__container.style__current::after {
+  content: "✓";
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(184, 148, 46, 0.4);
+  z-index: 5;
+  animation: checkPop 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes checkPop {
+  from { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.25); }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* Remove MDC outlined card border-override */
+.mdc-card--outlined.style__container {
+  border-style: solid;
+}
+
+/* ---- Card inner images ---- */
+.style__bg {
+  position: absolute;
+  z-index: -2;
+}
+
+#styles-container .style__bg.style__bg--small {
+  width: 83.1%;
+  height: 83.1%;
+  top: 8.4%;
+  left: 8.56%;
+}
+
+.style__fg {
+  position: relative;
+  z-index: -1;
+}
+
+.style__fg-overlay {
+  position: absolute;
+}
+
+.buggy-safari .style__fg {
+  z-index: 999;
+  -webkit-transform: translate3d(0, 0, 1px);
+}
+
+.style__label {
+  text-align: left;
+  position: relative;
+  top: 12px;
+  user-select: none;
+}
+
+.style__label--hint {
+  top: 6px;
+  margin-bottom: 24px;
+  display: flex;
+}
+
+.style__label--hint__spacer {
+  flex: 1;
+}
+
+#styles-container img { width: 100%; height: 100%; }
+
+@media (max-width: 320px) {
+  .style__container { width: 100%; min-width: 0; }
+}
+
+@media (max-width: 400px) {
+  .style__container { width: 42%; min-width: 130px; }
+}
+
+/* ============================================================
+   6. Clickable Decoration Zone Hints — dashed outlines + pulse
+   ============================================================ */
+
+#toggle-container {
+  position: relative;
+}
+
+#toggle-container svg {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 12px;
+}
+
+/* Subtle dashed borders on the active step's toggle zones */
+#step-edit:not([style*="none"]) #maparea-slogan,
+#step-edit:not([style*="none"]) #maparea-deco,
+#step-edit:not([style*="none"]) #maparea-content {
+  animation: zoneEntrance 1.8s ease-in-out 3;
+}
+
+@keyframes zoneEntrance {
+  0%, 100% { opacity: 0; }
+  25%      { opacity: 0.18; }
+  50%      { opacity: 0.32; }
+  75%      { opacity: 0.18; }
+}
+
+/* Persistent subtle hover effect on SVG click zones */
+#maparea-slogan,
+#maparea-deco,
+#maparea-content {
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+#maparea-slogan:hover,
+#maparea-deco:hover,
+#maparea-content:hover {
+  opacity: 0.3 !important;
+}
+
+/* The existing <p> in #toggle-container already explains the interaction;
+   the zoneEntrance pulse animation on SVG <a> elements provides visual guidance. */
+
+/* ---- SVG layer transitions ---- */
+.maplayer {
+  transition: filter 0.3s ease;
+  transition-property: filter, opacity;
+}
+
+.maplayer.disabled {
+  filter: grayscale(0.8) opacity(0.4);
+}
+
+.maplayer.transparent {
+  opacity: 0;
+}
+
+/* ============================================================
+   7. Typography Hierarchy — #about reorganized
+   ============================================================ */
+
+#about {
+  margin: 32px 16px 16px;
+  text-align: left;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Section grouping */
+.about__section {
+  padding: 12px 0;
+}
+
+.about__section + .about__section {
+  border-top: 1px solid var(--divider);
+}
+
+/* Smaller, more refined headings */
+#about h2.mdc-typography--headline4 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--red-main);
+  margin: 0 0 6px;
+  text-transform: uppercase;
+}
+
+/* Body text in #about */
+#about p.mdc-typography--body1 {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin: 4px 0;
+}
+
+/* Links in #about */
+#about a {
+  color: var(--red-main);
+  text-decoration: none;
+}
+
+#about a:hover {
+  text-decoration: underline;
+  color: var(--red-bright);
+}
+
+/* ---- Collapsible details for copyright/privacy ---- */
+#about details {
+  margin: 0;
+}
+
+#about details summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--red-main);
+  text-transform: uppercase;
+  padding: 4px 0;
+  outline: none;
+}
+
+#about details summary::-webkit-details-marker {
+  display: none;
+}
+
+#about details summary::before {
+  content: "▸";
+  display: inline-block;
+  font-size: 0.75rem;
+  transition: transform 0.25s ease;
+  color: var(--text-muted);
+}
+
+#about details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+#about details .about__content {
+  padding: 6px 0 2px 18px;
+}
+
+/* ---- Version / years block ---- */
+#about .about__version {
+  padding: 12px 0;
+}
+
+/* ---- KEEER logo ---- */
+#logolink {
+  display: inline-block;
+  margin-top: 16px;
+  opacity: 0.6;
+  transition: opacity 0.25s ease;
+  text-decoration: none !important;
+}
+
+#logolink:hover {
+  opacity: 0.9;
+}
+
+#logolink img {
+  height: 24px;
+  width: auto;
+}
+
+/* ============================================================
+   8. Year Navigation (see also years.css) — capsule style
+   ============================================================ */
+
+/* years.css overrides the base; see that file for the capsule rewrites.
+   Inline note: .years styles are also defined in years.css.
+   We add supplementary styles here that won't conflict. */
+
+.years {
+  user-select: none;
+  display: flex;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 40px;
+  gap: 0;
+}
+
+/* ============================================================
+   9. Step-save — result card + enhanced save hint
+   ============================================================ */
+
+#result-image {
+  max-width: 512px;
+  width: 100%;
+  border-radius: 12px;
+}
+
+/* Card wrapper for the result image */
+.result-card {
+  display: inline-block;
+  background: #fff;
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 4px 20px rgba(139, 0, 0, 0.10),
+              0 1px 4px rgba(0, 0, 0, 0.06);
+  margin: 8px 0;
+  max-width: 528px;
+  width: calc(100% - 16px);
+}
+
+.result-card img {
+  display: block;
+  border-radius: 10px;
+}
+
+/* Save hint with "swipe down" arrow animation */
+.save-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  margin: 4px 0 8px;
+}
+
+.save-hint::after {
+  content: "↓";
+  display: inline-block;
+  font-size: 1.1rem;
+  color: var(--red-main);
+  animation: hintBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes hintBounce {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50%      { transform: translateY(6px); opacity: 1; }
+}
+
+/* ============================================================
+   10. Responsive — touch targets, mobile spacing
+   ============================================================ */
+
+/* Ensure all buttons have ≥44px touch height */
+.mdc-button {
+  min-height: 44px;
 }
 
 @media (max-width: 720px) {
@@ -19,96 +694,139 @@ body {
     width: 90%;
     margin: auto;
   }
+
+  /* Larger tap targets for style cards on mobile */
+  #styles-container {
+    gap: 10px;
+  }
+
+  .style__container {
+    width: 43%;
+    min-width: 140px;
+    border-radius: 14px;
+  }
+
+  /* Step indicator compact */
+  .step-indicator {
+    padding: 14px 8px 8px;
+    gap: 0;
+  }
+
+  .step-indicator__num {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+  }
+
+  .step-indicator__label {
+    font-size: 0.65rem;
+  }
+
+  .step-indicator__line {
+    min-width: 12px;
+    max-width: 40px;
+  }
+
+  /* Save button full-width on mobile */
+  #save {
+    width: calc(100% - 32px);
+    max-width: 400px;
+  }
+
+  /* Banner height */
+  #banner {
+    min-height: 240px;
+  }
+
+  #upload-avatar {
+    min-width: 170px;
+    height: 48px;
+    padding: 0 28px;
+    font-size: 0.95rem;
+  }
+
+  /* #about tighter */
+  #about {
+    margin: 20px 12px 12px;
+  }
 }
+
+@media (max-width: 400px) {
+  .step-indicator__label {
+    display: none; /* hide labels, keep dots only */
+  }
+
+  .step-indicator__line {
+    max-width: 30px;
+  }
+
+  #upload-avatar {
+    min-width: 150px;
+    height: 44px;
+    padding: 0 22px;
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================================================
+   Base / shared
+   ============================================================ */
+
 #crop-image {
   width: 100%;
 }
 
-#styles-container {
-  display: flex;
-  justify-content: space-between;
-  margin: 8px auto;
-  flex-wrap: wrap;
-  max-width: 500px;
-}
-.style__container {
-  width: 44%;
-  margin: 8px;
-  position: relative;
-  background: transparent;
-  transition: border-color,border-width ease .3s;
-  will-change: border-color, border-width;
-}
-/* @media (min-width: 720px) { .style__container { width: 155px; } }
-@media (max-width: 680px) { .style__container { width: 44%; } } */
-@media (max-width: 320px) { .style__container { width: 100%; } }
-.style__container.style__current {
-  border-color: #add8e6;
-  border-width: 3px;
-}
-.style__bg {
-  position: absolute;
-  z-index: -2;
-}
-#styles-container .style__bg.style__bg--small {
-  width: 83.1%;
-  height: 83.1%;
-  top: 8.4%;
-  left: 8.56%;
-}
-.style__fg {
-  position: relative;
-  z-index: -1;
-}
-.style__fg-overlay {
-  position: absolute;
-}
-.buggy-safari .style__fg {
-  z-index: 999;
-  -webkit-transform: translate3d(0, 0, 1px);
-}
-.style__label {
-  text-align: left;
-  position: relative;
-  top: 12px;
-  user-select: none;
-}
-.style__label--hint {
-  top: 6px;
-  margin-bottom: 24px;
-  display: flex;
-}
-.style__label--hint__spacer {
-  flex: 1;
-}
-.mdc-slider {
-  margin-bottom: -18px;
-}
-#styles-container img { width: 100%; height: 100%; }
-#result-image { max-width: 512px; width: 100%; }
 a:link { text-decoration: none; }
 a:link:hover { text-decoration: underline; }
-#logolink { text-decoration: none !important; }
+
 [hidden] { display: none; }
-#upload-avatar { margin: 100px 0; }
+
 main {
   text-align: center;
   width: 100%;
   max-width: 720px;
 }
+
 main > div { margin: 16px; }
+
 #step-select { margin: 0; }
-#about { margin: 16px; }
+
+/* Back buttons — lighter weight */
+.mdc-button:not(.mdc-button--raised):not(.mdc-button--outlined) {
+  color: var(--text-soft);
+}
+
+.mdc-button:not(.mdc-button--raised):not(.mdc-button--outlined):hover {
+  color: var(--red-main);
+}
+
+/* Generate button */
+#save {
+  margin: 16px 0;
+  min-width: 140px;
+  height: 48px;
+  border-radius: 24px;
+  font-weight: 700;
+}
+
+/* Slider spacing */
+.mdc-slider {
+  margin-bottom: -18px;
+}
+
+/* Edit tab bar */
 #edit-tab-bar {
   display: inline-block;
   width: auto;
 }
+
 #positions-container {
   width: 200px;
   height: 200px;
   display: inline-block;
   position: relative;
 }
+
 #positions-container > .mdc-button {
   padding: 0;
   min-width: 0;
@@ -116,15 +834,5 @@ main > div { margin: 16px; }
   height: 36px;
   position: absolute;
 }
-#toggle-container svg {
-  width: 100%;
-  max-width: 500px;
-}
-#save { margin: 16px 0; }
-#banner {
-  margin: 0;
-  background-image: url('https://keeer-pub.oss-cn-beijing.aliyuncs.com/rdfzgkavt/2020/banner.jpg');
-  background-position: center;
-  background-size: cover;
-}
+
 .canvas-container { display: inline-block; }

@@ -34,27 +34,58 @@
       </div>
     </header>
     <main class="mdc-top-app-bar--fixed-adjust">
+      <nav class="step-indicator" aria-label="步骤进度">
+        <div class="step-indicator__dot" data-step="1">
+          <span class="step-indicator__num">1</span>
+          <span class="step-indicator__label">选择头像</span>
+        </div>
+        <div class="step-indicator__line"></div>
+        <div class="step-indicator__dot" data-step="2">
+          <span class="step-indicator__num">2</span>
+          <span class="step-indicator__label">裁剪</span>
+        </div>
+        <div class="step-indicator__line"></div>
+        <div class="step-indicator__dot" data-step="3">
+          <span class="step-indicator__num">3</span>
+          <span class="step-indicator__label">编辑样式</span>
+        </div>
+        <div class="step-indicator__line"></div>
+        <div class="step-indicator__dot" data-step="4">
+          <span class="step-indicator__num">4</span>
+          <span class="step-indicator__label">保存</span>
+        </div>
+      </nav>
       <div id="step-select">
         <p id="banner"><button id="upload-avatar" class="mdc-button mdc-button--raised umami--click--upload">选择你的头像</button></p>
         <input type="file" id="image" accept="image/*" hidden>
         <div id="about">
-          <h2 class="mdc-typography--headline4">版权</h2>
-          <p class="mdc-typography--body1">Cover: 追 / 猹 / Alan-Liang</p>
-          <p class="mdc-typography--body1">程序: Alan-Liang @ KEEER / Coderdiao @CDD-2333</p>
-          <p class="mdc-typography--body1">联系: <a href="mailto:gka@altk.org">gka@altk.org</a> / <a href="mailto:coderdiaocdd@gmail.com">coderdiaocdd@gmail.com</a></p>
-          <p class="mdc-typography--body1"><strong>欢迎同学、校友们加入高考加油头像项目组！</strong></p>
-          <h2 class="mdc-typography--headline4">隐私</h2>
-          <p class="mdc-typography--body1">
-            我们不上传您的头像到我们的服务器（我们也没有那些带宽），而是下载一个头像的 Cover 到您的设备上进行合成。
-            我们仅收集您使用的情况，并进行统计，使我们的服务更好。
-          </p>
-          <p class="mdc-typography--body1">
-            由于 GDPR 条款的限制，我们禁止欧盟地区用户使用本项目。
-          </p>
-          <h2 class="mdc-typography--headline4">版本</h2>
-          <div class="years mdc-typography--body1">
-            <a class="years__link years__last mdc-ripple-surface" href="/2025/?utm_source=gk26" data-ripple>← 2025</a>
-            <div class="years__next years__disabled">来年再会！</div>
+          <details class="about__section" open>
+            <summary class="mdc-typography--headline4">版权</summary>
+            <div class="about__content">
+              <p class="mdc-typography--body1">Cover: 追 / 猹 / Alan-Liang</p>
+              <p class="mdc-typography--body1">程序: Alan-Liang @ KEEER / Coderdiao @CDD-2333</p>
+              <p class="mdc-typography--body1">联系: <a href="mailto:gka@altk.org">gka@altk.org</a> / <a href="mailto:coderdiaocdd@gmail.com">coderdiaocdd@gmail.com</a></p>
+              <p class="mdc-typography--body1"><strong>欢迎同学、校友们加入高考加油头像项目组！</strong></p>
+            </div>
+          </details>
+          <details class="about__section">
+            <summary class="mdc-typography--headline4">隐私声明</summary>
+            <div class="about__content">
+              <p class="mdc-typography--body1">
+                我们不上传您的头像到我们的服务器（我们也没有那些带宽），而是下载一个头像的 Cover 到您的设备上进行合成。
+                我们仅收集您使用的情况，并进行统计，使我们的服务更好。
+              </p>
+              <p class="mdc-typography--body1">
+                由于 GDPR 条款的限制，我们禁止欧盟地区用户使用本项目。
+              </p>
+            </div>
+          </details>
+          <div class="about__section about__version">
+            <h2 class="mdc-typography--headline4">版本</h2>
+            <div class="years mdc-typography--body1">
+              <a class="years__link years__last mdc-ripple-surface" href="/2025/?utm_source=gk26" data-ripple>← 2025</a>
+              <div class="years__next years__disabled">来年再会！</div>
+            </div>
           </div>
           <a href="https://keeer.net/" id="logolink" aria-label="KEEER"><img src="https://keeer.net/img/logo/dark-large.svg" width="128px" alt="KEEER Logo" /></a>
         </div>
@@ -155,8 +186,10 @@
         <p id="save-status" style="display: none;" class="mdc-typography--body1"></p>
       </div>
       <div id="step-save" style="display: none;">
-        <p>请长按或右键点击下方图片保存。</p>
-        <img id="result-image" alt="Generated avatar">
+        <p class="save-hint">请长按或右键点击下方图片保存</p>
+        <div class="result-card">
+          <img id="result-image" alt="Generated avatar">
+        </div>
         <p><button id="back" class="mdc-button mdc-button--outlined umami--click--back">返回</button></p>
       </div>
     </main>
