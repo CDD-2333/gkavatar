@@ -1,0 +1,33 @@
+{
+  "year": "2026",
+  "accent": "#e44335",
+  "tint": "#fff3ee",
+  "greeting": "换上专属头像，为人大附中 {year} 届高考加油！",
+  "credits": {
+    "art": "追 / 猹 / Alan-Liang",
+    "code": "Alan-Liang @ KEEER / Coderdiao @ CDD-2333",
+    "contact": ["gka@altk.org", "coderdiaocdd@gmail.com"]
+  },
+  "analytics": "5fc91781-24a6-4e9c-9211-e12db6cf3393",
+  "layers": {
+    "frame": {"file": "frame.webp", "label": "白色画框"},
+    "clover": {"file": "clover.webp", "label": "四叶草"},
+    "characters": {"file": "characters.webp", "label": "加油同学"},
+    "slogan-big": {"file": "slogan-big.webp", "label": "加油标语"},
+    "starframe": {"file": "starframe.webp", "label": "星光边框"},
+    "buildings": {"file": "buildings.webp", "label": "校园建筑"},
+    "slogan-small": {"file": "slogan-small.webp", "label": "加油标语"}
+  },
+  "styles": [
+    {
+      "id": "full", "name": "幸运四叶草", "photo": [0, 0, 1024, 1024],
+      "stack": ["frame", "clover", "characters", "slogan-big"],
+      "controls": ["slogan-big", "characters", "clover"]
+    },
+    {
+      "id": "framed", "name": "星光校园", "photo": [88, 87, 850, 850],
+      "stack": ["frame", "starframe", "buildings", "slogan-small"],
+      "controls": ["slogan-small", "buildings", "starframe"]
+    }
+  ]
+}

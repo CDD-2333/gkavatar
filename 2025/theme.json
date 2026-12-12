@@ -1,0 +1,32 @@
+{
+  "year": "2025",
+  "accent": "#c7213c",
+  "tint": "#fff0f2",
+  "greeting": "换上专属头像，为人大附中 {year} 届高考加油！",
+  "credits": {
+    "art": "追 / Alan-Liang",
+    "code": "Alan-Liang @ KEEER, 2025",
+    "contact": ["gka@altk.org"]
+  },
+  "layers": {
+    "edge": {"file": "1-open-full.webp", "label": "边框", "alternate": {"whenOff": "slogan", "file": "1-closed-full.webp"}},
+    "inset": {"file": "1-open-framed.webp", "label": "相框", "alternate": {"whenOff": "slogan", "file": "1-closed-framed.webp"}},
+    "leftTag": {"file": "2-left.webp", "label": "左气泡", "exclusive": "year", "requires": "left"},
+    "rightTag": {"file": "2-right.webp", "label": "右气泡", "exclusive": "year", "requires": "right", "on": false},
+    "left": {"file": "3-left.webp", "label": "左人物"},
+    "right": {"file": "3-right.webp", "label": "右人物"},
+    "slogan": {"file": "4.webp", "label": "加油标语"}
+  },
+  "styles": [
+    {
+      "id": "full", "name": "全幅应援", "photo": [0, 0, 1024, 1024],
+      "stack": ["edge", "leftTag", "rightTag", "left", "right", "slogan"],
+      "controls": ["slogan", "edge", "left", "right", "leftTag", "rightTag"]
+    },
+    {
+      "id": "framed", "name": "经典相框", "photo": [88, 87, 850, 850],
+      "stack": ["inset", "leftTag", "rightTag", "left", "right", "slogan"],
+      "controls": ["slogan", "left", "right", "leftTag", "rightTag"]
+    }
+  ]
+}
